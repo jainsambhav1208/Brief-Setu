@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brief Setu — AI drafts. Humans decide.</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-mark">BS</span>
+        <div>
+          <div class="brand-title">Brief Setu</div>
+          <div class="brand-tagline">AI drafts. Humans decide.</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline" id="btn-nav-dashboard">Dashboard</button>
+        <button class="btn btn-accent" id="btn-nav-new">+ New Project</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-bar" id="stepper-bar" aria-label="Workflow steps">
+    <div class="container stepper-inner">
+      <button class="step-pill" data-step="dashboard">1. Dashboard</button>
+      <button class="step-pill" data-step="input">2. Client Request</button>
+      <button class="step-pill" data-step="brief">3. Brief Editor</button>
+      <button class="step-pill" data-step="testing">4. Freelancer Testing</button>
+      <button class="step-pill" data-step="final">5. Final Brief</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div class="section-header">
+        <div>
+          <h1>Agency Projects</h1>
+          <p class="muted">Turn unstructured client requests into approved freelancer briefs.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline hidden" id="btn-load-samples">Load Sample Projects</button>
+          <button class="btn btn-accent" id="btn-dash-new">+ New Request</button>
+        </div>
+      </div>
+      <div id="projects-list" class="cards-grid"></div>
+    </section>
+
+    <!-- VIEW 2: CLIENT REQUEST INPUT -->
+    <section id="view-input" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h1>1. Paste Client Request</h1>
+          <p class="muted">The original request is preserved verbatim as untrusted input. Sensitive details are masked before AI calls.</p>
+        </div>
+      </div>
+      <div class="card">
+        <form id="form-create-project">
+          <label class="field-label" for="input-request">Client Request *</label>
+          <textarea
+            id="input-request"
+            rows="8"
+            placeholder="Paste the messy email, WhatsApp message, or Slack thread from the client..."
+            required
+          ></textarea>
+
+          <label class="field-label" for="input-companies">Company Names to Mask (comma-separated, optional)</label>
+          <input
+            type="text"
+            id="input-companies"
+            placeholder="e.g., Acme Corp, Northstar Retail"
+          />
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Project</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BRIEF EDITOR -->
+    <section id="view-brief" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h1 id="brief-project-title">Brief Editor</h1>
+          <div class="status-row">
+            <span class="badge" id="brief-approval-badge">Not Approved</span>
+            <span class="muted" id="brief-approved-at"></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btn-ai-extract">Draft with AI</button>
+          <button class="btn btn-primary" id="btn-save-brief">Save Edits</button>
+          <button class="btn btn-accent" id="btn-approve-brief">Approve Brief</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="card original-box">
+          <h3>Original Client Request (Read-Only)</h3>
+          <pre id="original-request-display" class="verbatim-text"></pre>
+        </div>
+
+        <div class="brief-sections-col">
+          <div id="brief-fields-container"></div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Clarification Questions</h3>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-add-question">+ Add Question</button>
+            </div>
+            <div id="questions-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FREELANCER TESTING -->
+    <section id="view-testing" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h1>Freelancer Sample Test &amp; Shortlisting</h1>
+          <div class="status-row">
+            <span class="badge" id="test-approval-badge">Test Not Approved</span>
+            <span class="muted">AI scores are advisory only. Humans make the selection.</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btn-ai-test">Draft Test with AI</button>
+          <button class="btn btn-primary" id="btn-save-test">Save Test</button>
+          <button class="btn btn-accent" id="btn-approve-test">Approve Test</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="test-instructions">Sample Test Instructions (Freelancer-facing)</label>
+        <textarea id="test-instructions" rows="6" placeholder="Write or AI-draft a short sample task to evaluate freelancers..."></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Paste Freelancer Submission</h3>
+        <form id="form-add-submission" class="inline-form">
+          <input type="text" id="sub-name" placeholder="Freelancer name or alias" required />
+          <textarea id="sub-content" rows="4" placeholder="Paste freelancer's sample test submission..." required></textarea>
+          <button type="submit" class="btn btn-primary">Add Submission</button>
+        </form>
+      </div>
+
+      <div id="submissions-list" class="cards-grid"></div>
+    </section>
+
+    <!-- VIEW 5: FINAL BRIEF -->
+    <section id="view-final" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h1>Final Freelancer Brief</h1>
+          <div class="status-row">
+            <span class="badge" id="final-approval-badge">Not Approved</span>
+            <span class="muted" id="final-approved-at"></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btn-ai-final">Draft Final Message with AI</button>
+          <button class="btn btn-primary" id="btn-save-final">Save Message</button>
+          <button class="btn btn-accent" id="btn-approve-final">Approve Final Brief</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="final-message">Freelancer-Facing Message (Masked &amp; Agency-Reviewed)</label>
+        <textarea id="final-message" rows="12" placeholder="Draft or edit the final message for your shortlisted freelancer..."></textarea>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="btn-copy-final" disabled>Copy Approved Brief</button>
+          <button type="button" class="btn btn-outline" id="btn-download-final" disabled>Download .txt</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
