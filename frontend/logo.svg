@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Brief Setu logo">
+  <rect width="64" height="64" rx="14" fill="#0F5C5E"/>
+  <path d="M12 43H52" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M16 43C16 30.8497 23.1634 22 32 22C40.8366 22 48 30.8497 48 43" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M23 43V32" stroke="#EAF4FB" stroke-width="2.75" stroke-linecap="round" opacity="0.85"/>
+  <path d="M41 43V32" stroke="#EAF4FB" stroke-width="2.75" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="32" cy="15" r="4.5" fill="#F28C28"/>
+</svg>

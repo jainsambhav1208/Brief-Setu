@@ -4,48 +4,257 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Brief Setu — AI drafts. Humans decide.</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="container topbar-inner">
-      <div class="brand" id="brand-home" role="button" tabindex="0">
-        <span class="brand-mark">BS</span>
-        <div>
-          <div class="brand-title">Brief Setu</div>
-          <div class="brand-tagline">AI drafts. Humans decide.</div>
-        </div>
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Brief Setu Home">
+        <img src="logo.jpg" alt="Brief Setu — AI drafts. Humans decide." class="brand-logo" width="84" height="56" />
       </div>
+
+      <nav class="landing-nav" id="landing-nav" aria-label="Page sections">
+        <a href="#problem" class="nav-link" data-scroll="problem">Problem</a>
+        <a href="#how-it-works" class="nav-link" data-scroll="how-it-works">How it works</a>
+        <a href="#trust" class="nav-link" data-scroll="trust">Guardrails</a>
+      </nav>
+
       <div class="topbar-actions">
-        <button class="btn btn-outline" id="btn-nav-dashboard">Dashboard</button>
-        <button class="btn btn-accent" id="btn-nav-new">+ New Project</button>
+        <span class="ai-pill" id="ai-status-pill" title="Backend AI status">Checking AI…</span>
+        <button class="btn btn-outline btn-sm" id="btn-nav-dashboard" type="button">Workspace</button>
+        <button class="btn btn-accent btn-sm" id="btn-nav-new" type="button">+ New Brief</button>
       </div>
     </div>
   </header>
 
-  <nav class="stepper-bar" id="stepper-bar" aria-label="Workflow steps">
+  <nav class="stepper-bar hidden" id="stepper-bar" aria-label="Workflow steps">
     <div class="container stepper-inner">
-      <button class="step-pill" data-step="dashboard">1. Dashboard</button>
-      <button class="step-pill" data-step="input">2. Client Request</button>
-      <button class="step-pill" data-step="brief">3. Brief Editor</button>
-      <button class="step-pill" data-step="testing">4. Freelancer Testing</button>
-      <button class="step-pill" data-step="final">5. Final Brief</button>
+      <button class="step-pill" data-step="landing" type="button">Home</button>
+      <button class="step-pill" data-step="dashboard" type="button">1. Dashboard</button>
+      <button class="step-pill" data-step="input" type="button">2. Client Request</button>
+      <button class="step-pill" data-step="brief" type="button">3. Brief Editor</button>
+      <button class="step-pill" data-step="testing" type="button">4. Freelancer Testing</button>
+      <button class="step-pill" data-step="final" type="button">5. Final Brief</button>
     </div>
   </nav>
 
-  <main class="container main-content">
+  <!-- VIEW 0: LANDING PAGE -->
+  <div id="view-landing" class="view landing-view">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Agency-to-Freelancer Briefing</span>
+          <h1 class="hero-title">AI drafts.<br />Humans decide.</h1>
+          <p class="hero-subtitle">
+            Turn messy client requests into clear, agency-approved briefs for freelancers — with exact quotes, clarification questions, and masked sensitive details.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="btn-hero-start" type="button">Start a brief →</button>
+            <button class="btn btn-outline btn-lg" id="btn-hero-demo" type="button">Try sample projects</button>
+          </div>
+        </div>
+
+        <div class="hero-preview-shell">
+          <div class="hero-preview-card">
+            <div class="preview-header">
+              <div class="preview-title-wrap">
+                <span class="preview-dot"></span>
+                <span class="preview-doc-title">Spring launch site</span>
+              </div>
+              <span class="badge approved">Brief Ready</span>
+            </div>
+
+            <div class="preview-row">
+              <div>
+                <div class="preview-label">Goal</div>
+                <div class="preview-val">Single-page product showcase with waitlist signup</div>
+                <div class="preview-quote">“one-page site for our spring launch”</div>
+              </div>
+              <span class="badge Confirmed">Confirmed</span>
+            </div>
+
+            <div class="preview-row">
+              <div>
+                <div class="preview-label">Timeline</div>
+                <div class="preview-val">Target ~2 weeks (exact launch date unconfirmed)</div>
+              </div>
+              <span class="badge Unclear">Unclear</span>
+            </div>
+
+            <div class="preview-row">
+              <div>
+                <div class="preview-label">Budget</div>
+                <div class="preview-val">Not stated in client message — ask before sending</div>
+              </div>
+              <span class="badge Missing">Missing</span>
+            </div>
+
+            <div class="preview-footer">
+              <span class="muted-xs">Client PII masked: [COMPANY_1] · [EMAIL_MASKED]</span>
+              <button class="btn btn-accent btn-sm" id="btn-preview-open" type="button">Open Editor</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="container trust-strip-inner">
+        <div class="trust-chip"><span class="chip-dot"></span> Exact quotes from client request</div>
+        <div class="trust-chip"><span class="chip-dot"></span> Human approval blocks premature export</div>
+        <div class="trust-chip"><span class="chip-dot"></span> Emails, phones &amp; companies masked</div>
+      </div>
+    </section>
+
+    <section class="landing-section bg-white" id="problem">
+      <div class="container two-col-section">
+        <div>
+          <span class="section-eyebrow">THE PROBLEM</span>
+          <h2 class="section-heading">A client message isn't a brief.</h2>
+          <p class="section-lead">
+            Client requests arrive as unstructured chats, emails, and voice notes. Budgets are missing, timelines are vague, and critical constraints go unstated. Forwarding them directly to freelancers causes rework and disputes.
+          </p>
+        </div>
+        <div class="quote-showcase-card">
+          <div class="quote-showcase-label">Incoming client message</div>
+          <blockquote class="client-quote">
+            “We need a one-page site for our spring launch, ideally in two weeks.”
+          </blockquote>
+          <div class="quote-tags">
+            <span class="badge Missing">Budget: Missing</span>
+            <span class="badge Missing">Audience: Missing</span>
+            <span class="badge Unclear">Timeline: Unclear</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section bg-soft" id="how-it-works">
+      <div class="container two-col-section align-start">
+        <div class="sticky-col">
+          <span class="section-eyebrow">HOW IT WORKS</span>
+          <h2 class="section-heading">From request to ready-to-send.</h2>
+          <p class="section-lead">
+            Five structured steps. Gemini handles the first draft; your agency verifies, tests, and signs off before anything reaches a freelancer.
+          </p>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btn-how-workspace" type="button">Open Workspace →</button>
+          </div>
+        </div>
+
+        <div class="steps-timeline">
+          <div class="timeline-item">
+            <div class="timeline-num">1</div>
+            <div>
+              <h3>See every project at a glance</h3>
+              <p>Track briefs from Draft through Brief Approved, Testing Approved, and Final Approved on your agency dashboard.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-num">2</div>
+            <div>
+              <h3>Keep the client's raw words</h3>
+              <p>Paste the unstructured request once. The original text stays locked and read-only beside your editor.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-num">3</div>
+            <div>
+              <h3>Edit &amp; verify with exact quotes</h3>
+              <p>Review all 7 sections marked Confirmed, Unclear, or Missing, generate client clarification questions, and approve.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-num">4</div>
+            <div>
+              <h3>Shortlist with a sample test</h3>
+              <p>Draft and approve a practical sample test, paste freelancer submissions, view advisory AI notes, and shortlist manually.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-num">5</div>
+            <div>
+              <h3>Send the approved brief</h3>
+              <p>Generate a masked, freelancer-facing message, review and approve it, then copy or download it cleanly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section bg-pale-blue" id="trust">
+      <div class="container">
+        <div class="section-center-head">
+          <span class="section-eyebrow">AGENCY GUARDRAILS</span>
+          <h2 class="section-heading">You have the final say.</h2>
+          <p class="section-lead">Every product rule is enforced in the Python backend — not just promised in the UI.</p>
+        </div>
+
+        <div class="guardrails-grid">
+          <div class="guardrail-card">
+            <div class="guardrail-icon">“”</div>
+            <h3>No invented requirements</h3>
+            <p>Every Confirmed field requires an exact verbatim quote from the original request; unquoted AI claims are downgraded automatically.</p>
+          </div>
+          <div class="guardrail-card">
+            <div class="guardrail-icon">✓</div>
+            <h3>Approval-gated export</h3>
+            <p>Copy and download endpoints return 403 until approved. Any edit to an approved stage resets its approval and downstream approvals.</p>
+          </div>
+          <div class="guardrail-card">
+            <div class="guardrail-icon">●</div>
+            <h3>PII &amp; company masking</h3>
+            <p>Emails, phone numbers, and listed company names are masked before Gemini calls and scrubbed from freelancer-facing outputs.</p>
+          </div>
+          <div class="guardrail-card">
+            <div class="guardrail-icon">⚖</div>
+            <h3>Untrusted data &amp; advisory AI</h3>
+            <p>Client text and submissions are treated strictly as data, escaped safely in the DOM, and AI scores never auto-shortlist freelancers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner-section">
+      <div class="container cta-banner">
+        <div>
+          <h2>Ready to brief a freelancer?</h2>
+          <p>Paste a client message, test with sample data, or continue manually even without an API key.</p>
+        </div>
+        <button class="btn btn-accent btn-lg" id="btn-cta-launch" type="button">Launch Brief Setu →</button>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="logo.jpg" alt="Brief Setu" class="footer-logo" width="72" height="48" />
+        </div>
+        <div class="muted-xs">AI drafts. Humans decide. · FastAPI + SQLite + Gemini API</div>
+      </div>
+    </footer>
+  </div>
+
+  <main class="container main-content hidden" id="workspace-main">
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <!-- VIEW 1: DASHBOARD -->
-    <section id="view-dashboard" class="view">
+    <section id="view-dashboard" class="view hidden">
       <div class="section-header">
         <div>
           <h1>Agency Projects</h1>
           <p class="muted">Turn unstructured client requests into approved freelancer briefs.</p>
         </div>
         <div class="header-actions">
-          <button class="btn btn-outline hidden" id="btn-load-samples">Load Sample Projects</button>
-          <button class="btn btn-accent" id="btn-dash-new">+ New Request</button>
+          <button class="btn btn-outline hidden" id="btn-load-samples" type="button">Load Sample Projects</button>
+          <button class="btn btn-accent" id="btn-dash-new" type="button">+ New Request</button>
         </div>
       </div>
       <div id="projects-list" class="cards-grid"></div>
@@ -78,6 +287,7 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Create Project</button>
+            <button type="button" class="btn btn-outline" id="btn-input-cancel">Back to Dashboard</button>
           </div>
         </form>
       </div>
@@ -94,9 +304,9 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="btn btn-outline" id="btn-ai-extract">Draft with AI</button>
-          <button class="btn btn-primary" id="btn-save-brief">Save Edits</button>
-          <button class="btn btn-accent" id="btn-approve-brief">Approve Brief</button>
+          <button class="btn btn-outline" id="btn-ai-extract" type="button">Draft with AI</button>
+          <button class="btn btn-primary" id="btn-save-brief" type="button">Save Edits</button>
+          <button class="btn btn-accent" id="btn-approve-brief" type="button">Approve Brief</button>
         </div>
       </div>
 
@@ -131,9 +341,9 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="btn btn-outline" id="btn-ai-test">Draft Test with AI</button>
-          <button class="btn btn-primary" id="btn-save-test">Save Test</button>
-          <button class="btn btn-accent" id="btn-approve-test">Approve Test</button>
+          <button class="btn btn-outline" id="btn-ai-test" type="button">Draft Test with AI</button>
+          <button class="btn btn-primary" id="btn-save-test" type="button">Save Test</button>
+          <button class="btn btn-accent" id="btn-approve-test" type="button">Approve Test</button>
         </div>
       </div>
 
@@ -165,9 +375,9 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="btn btn-outline" id="btn-ai-final">Draft Final Message with AI</button>
-          <button class="btn btn-primary" id="btn-save-final">Save Message</button>
-          <button class="btn btn-accent" id="btn-approve-final">Approve Final Brief</button>
+          <button class="btn btn-outline" id="btn-ai-final" type="button">Draft Final Message with AI</button>
+          <button class="btn btn-primary" id="btn-save-final" type="button">Save Message</button>
+          <button class="btn btn-accent" id="btn-approve-final" type="button">Approve Final Brief</button>
         </div>
       </div>
 

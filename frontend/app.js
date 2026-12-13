@@ -9,13 +9,14 @@ const SECTION_LABELS = {
 };
 
 const state = {
-  view: "dashboard",
+  view: "landing",
   currentProject: null,
   projects: [],
 };
 
 function showToast(message, isError = false) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = message;
   el.classList.toggle("error", isError);
   el.classList.remove("hidden");
@@ -45,9 +46,23 @@ async function api(path, options = {}) {
 
 function setView(viewName) {
   state.view = viewName;
-  document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
-  const target = document.getElementById(`view-${viewName}`);
-  if (target) target.classList.remove("hidden");
+  const isLanding = viewName === "landing";
+
+  const landingEl = document.getElementById("view-landing");
+  const workspaceEl = document.getElementById("workspace-main");
+  const stepperEl = document.getElementById("stepper-bar");
+  const landingNavEl = document.getElementById("landing-nav");
+
+  landingEl.classList.toggle("hidden", !isLanding);
+  workspaceEl.classList.toggle("hidden", isLanding);
+  stepperEl.classList.toggle("hidden", isLanding);
+  landingNavEl.classList.toggle("hidden", !isLanding);
+
+  if (!isLanding) {
+    workspaceEl.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
+    const target = document.getElementById(`view-${viewName}`);
+    if (target) target.classList.remove("hidden");
+  }
 
   document.querySelectorAll(".step-pill").forEach((pill) => {
     const step = pill.dataset.step;
@@ -55,14 +70,59 @@ function setView(viewName) {
     const needsProject = ["brief", "testing", "final"].includes(step);
     pill.disabled = needsProject && !state.currentProject;
   });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function refreshAIStatus() {
+  const pill = document.getElementById("ai-status-pill");
+  if (!pill) return;
+  try {
+    const health = await api("/api/health");
+    if (health.ai_configured) {
+      pill.textContent = `AI Ready · ${health.model}`;
+      pill.className = "ai-pill ready";
+      pill.title = "Gemini API key is configured in .env";
+    } else {
+      pill.textContent = "Manual Mode (No API Key)";
+      pill.className = "ai-pill manual";
+      pill.title = "Add GEMINI_API_KEY in .env to enable AI drafting";
+    }
+  } catch (_) {
+    pill.textContent = "Backend Offline";
+    pill.className = "ai-pill manual";
+  }
 }
 
 async function loadDashboard() {
+  setView("dashboard");
   try {
     const data = await api("/api/projects");
     state.projects = data.projects || [];
     renderDashboard();
-    setView("dashboard");
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function loadSamplesAndOpen({ openFirstEditor = false } = {}) {
+  try {
+    const existing = await api("/api/projects");
+    let projects = existing.projects || [];
+    if (projects.length === 0) {
+      await api("/api/projects/seed-samples", { method: "POST" });
+      const refreshed = await api("/api/projects");
+      projects = refreshed.projects || [];
+    }
+    state.projects = projects;
+    if (openFirstEditor && projects.length > 0) {
+      await openProject(projects[0].id, "brief");
+      showToast("Loaded sample project in Brief Editor.");
+    } else {
+      renderDashboard();
+      setView("dashboard");
+      showToast("Sample projects ready.");
+    }
   } catch (err) {
     showToast(err.message, true);
   }
@@ -81,7 +141,7 @@ function renderDashboard() {
     h3.textContent = "No projects yet";
     const p = document.createElement("p");
     p.className = "muted";
-    p.textContent = "Click '+ New Request' to paste a client request and start a brief.";
+    p.textContent = "Click '+ New Request' to paste a client request, or click 'Load Sample Projects' to test immediately.";
     empty.append(h3, p);
     list.append(empty);
     return;
@@ -109,11 +169,13 @@ function renderDashboard() {
     actions.className = "form-actions";
 
     const openBtn = document.createElement("button");
+    openBtn.type = "button";
     openBtn.className = "btn btn-primary btn-sm";
     openBtn.textContent = "Open";
     openBtn.addEventListener("click", () => openProject(proj.id));
 
     const delBtn = document.createElement("button");
+    delBtn.type = "button";
     delBtn.className = "btn btn-danger btn-sm";
     delBtn.textContent = "Delete";
     delBtn.addEventListener("click", async () => {
@@ -389,11 +451,52 @@ function renderSubmissions(submissions) {
   }
 }
 
+async function copyTextSafely(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("brand-home").addEventListener("click", loadDashboard);
+  const brandHome = document.getElementById("brand-home");
+  brandHome.addEventListener("click", () => setView("landing"));
+  brandHome.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setView("landing");
+    }
+  });
+
+  document.querySelectorAll(".nav-link[data-scroll]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      setView("landing");
+      const target = document.getElementById(link.dataset.scroll);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
   document.getElementById("btn-nav-dashboard").addEventListener("click", loadDashboard);
   document.getElementById("btn-nav-new").addEventListener("click", () => setView("input"));
+  document.getElementById("btn-hero-start").addEventListener("click", () => setView("input"));
+  document.getElementById("btn-hero-demo").addEventListener("click", () => loadSamplesAndOpen());
+  document.getElementById("btn-preview-open").addEventListener("click", () =>
+    loadSamplesAndOpen({ openFirstEditor: true })
+  );
+  document.getElementById("btn-how-workspace").addEventListener("click", loadDashboard);
+  document.getElementById("btn-cta-launch").addEventListener("click", loadDashboard);
   document.getElementById("btn-dash-new").addEventListener("click", () => setView("input"));
+  document.getElementById("btn-input-cancel").addEventListener("click", loadDashboard);
+
   document.getElementById("btn-load-samples").addEventListener("click", async () => {
     try {
       await api("/api/projects/seed-samples", { method: "POST" });
@@ -407,7 +510,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".step-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       const step = pill.dataset.step;
-      if (step === "dashboard") loadDashboard();
+      if (step === "landing") setView("landing");
+      else if (step === "dashboard") loadDashboard();
       else setView(step);
     });
   });
@@ -614,7 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-copy-final").addEventListener("click", async () => {
     try {
       const data = await api(`/api/projects/${state.currentProject.id}/final/export`);
-      await navigator.clipboard.writeText(data.message);
+      await copyTextSafely(data.message);
       showToast("Approved brief copied to clipboard.");
     } catch (err) {
       showToast(err.message, true);
@@ -625,5 +729,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = `/api/projects/${state.currentProject.id}/final/export?download=true`;
   });
 
-  loadDashboard();
+  setView("landing");
+  refreshAIStatus();
 });
