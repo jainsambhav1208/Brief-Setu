@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend import ai, db
+from backend import ai, config, db
 from backend.masking import mask_text
 from backend.schemas import (
     BriefContent,
@@ -31,8 +31,14 @@ app = FastAPI(title="Brief Setu", version="0.1.0", lifespan=lifespan)
 
 
 @app.get("/api/health")
-def health() -> Dict[str, str]:
-    return {"status": "ok"}
+def health() -> Dict[str, Any]:
+    key = config.GEMINI_API_KEY
+    ai_configured = bool(key and key != "your_gemini_api_key_here")
+    return {
+        "status": "ok",
+        "ai_configured": ai_configured,
+        "model": config.GEMINI_MODEL,
+    }
 
 
 @app.get("/api/projects")
@@ -298,3 +304,19 @@ def serve_app_js():
     if not js_file.exists():
         raise HTTPException(status_code=404, detail="Script not found")
     return FileResponse(str(js_file), media_type="text/javascript")
+
+
+@app.get("/logo.svg")
+def serve_logo():
+    logo_file = FRONTEND_DIR / "logo.svg"
+    if not logo_file.exists():
+        raise HTTPException(status_code=404, detail="Logo not found")
+    return FileResponse(str(logo_file), media_type="image/svg+xml")
+
+
+@app.get("/logo.jpg")
+def serve_logo_jpg():
+    logo_file = FRONTEND_DIR / "logo.jpg"
+    if not logo_file.exists():
+        raise HTTPException(status_code=404, detail="Logo not found")
+    return FileResponse(str(logo_file), media_type="image/jpeg")

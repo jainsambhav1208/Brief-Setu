@@ -96,3 +96,34 @@ def test_seed_samples(client: TestClient):
     assert len(res.json()["projects"]) == 2
     listed = client.get("/api/projects").json()["projects"]
     assert len(listed) == 2
+
+
+def test_health_and_frontend_assets(client: TestClient):
+    h = client.get("/api/health")
+    assert h.status_code == 200
+    body = h.json()
+    assert body["status"] == "ok"
+    assert "ai_configured" in body
+    assert "model" in body
+
+    assert client.get("/").status_code == 200
+    logo = client.get("/logo.svg")
+    assert logo.status_code == 200
+    assert "svg" in logo.text
+    logo_jpg = client.get("/logo.jpg")
+    assert logo_jpg.status_code == 200
+    assert logo_jpg.headers["content-type"].startswith("image/jpeg")
+    assert client.get("/styles.css").status_code == 200
+    assert client.get("/app.js").status_code == 200
+
+
+def test_frontend_ids_wired():
+    import re
+
+    root = Path(__file__).resolve().parent.parent / "frontend"
+    html = (root / "index.html").read_text(encoding="utf-8")
+    js = (root / "app.js").read_text(encoding="utf-8")
+    ids = sorted(set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', js)))
+    missing = [elem_id for elem_id in ids if f'id="{elem_id}"' not in html]
+    assert ids, "Expected DOM ID lookups in app.js"
+    assert missing == [], f"Missing HTML IDs referenced in app.js: {missing}"
