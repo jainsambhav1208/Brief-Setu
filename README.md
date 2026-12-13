@@ -6,6 +6,9 @@
   <p>
     <code>FastAPI</code> · <code>SQLite</code> · <code>Vanilla HTML/CSS/JS</code> · <code>Gemini API (Free Tier)</code>
   </p>
+  <p>
+    <strong>Live Demo:</strong> <a href="https://brief-setu.onrender.com">https://brief-setu.onrender.com</a>
+  </p>
 </div>
 
 ---
@@ -20,7 +23,9 @@ Client requests arrive as scattered chats, emails, and voice notes with missing 
 
 ## Quickstart for Judges
 
-> **Zero-friction evaluation:** Works **with or without** a Gemini API key. If no key is set, the app runs in **Manual Mode** with the full approval, masking, testing, and export pipeline intact.
+> **Live hosted demo:** **[https://brief-setu.onrender.com](https://brief-setu.onrender.com)** *(hosted on Render free tier — first load may take ~30 seconds to wake up)*.
+>
+> **Local evaluation:** Works **with or without** a Gemini API key. If no key is set, the app runs in **Manual Mode** with the full approval, masking, testing, and export pipeline intact.
 
 ### 1. Prerequisites
 - **Python 3.11+** (tested on Python 3.15)
